@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - include:
+      file: changes/001-customers-and-partners.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-credit-and-installments.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/003-wallet-payments-and-purchases.sql
+      relativeToChangelogFile: true
