@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,6 +28,7 @@ public class FinancierController {
 
     private final FinancierService service;
 
+    @PreAuthorize("hasAuthority('SCOPE_financier:read')")
     @GetMapping("/financiers")
     @Operation(operationId = "listFinanciers", description = "List financial providers and optionally filter by provider status. Sort fields are id, name, code, status. Defaults to id asc.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)

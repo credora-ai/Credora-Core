@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +31,8 @@ public class PurchaseController {
 
     private final PurchaseService service;
 
+    @PreAuthorize("hasAuthority('SCOPE_purchase:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.user(principal, #id))")
     @GetMapping("/users/{id}/purchases")
     @Operation(operationId = "listUserPurchases", description = "List a customer’s purchase records across all credit facilities. Sort fields are createdAt, purchasedAt, amount, status, id. Defaults to createdAt desc.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)
@@ -48,6 +51,8 @@ public class PurchaseController {
         return PageResponse.from(service.history(id, status, merchantId, pageable));
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_purchase:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.purchase(principal, #id))")
     @GetMapping("/purchases/{id}")
     @Operation(operationId = "getPurchase", description = "Get a purchase record and its merchant, credit facility, amount and status.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)

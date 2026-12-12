@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.Map;
 
 import io.swagger.v3.oas.models.media.StringSchema;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,6 +26,8 @@ class ApiExampleConfiguration {
         }
 
         return api -> {
+            api.getComponents().addSecuritySchemes("bearerAuth", new SecurityScheme()
+                    .type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT"));
             var problem = api.getComponents().getSchemas().get("ProblemDetail");
             problem.getProperties().remove("properties");
             problem.addProperty("code", new StringSchema()
@@ -32,7 +36,11 @@ class ApiExampleConfiguration {
 
             api.getPaths().values().forEach(path -> {
                 var operation = path.getGet();
-                var example = operation == null ? null : examples.get(operation.getOperationId());
+                if (operation == null) {
+                    return;
+                }
+                operation.addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
+                var example = examples.get(operation.getOperationId());
                 if (example != null) {
                     operation.setDescription(operation.getDescription() + "\n\nExample request `GET "
                             + example.request() + "`.");

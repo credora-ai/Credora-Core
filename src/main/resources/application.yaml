@@ -15,3 +15,11 @@ spring:
     error:
       include-message: never
       include-stacktrace: never
+
+credora:
+  jwt:
+    issuer: ${JWT_ISSUER:credora-core}
+    audience: ${JWT_AUDIENCE:credora-core,credora-ai,credora-mcp-server}
+    lifetime: ${JWT_LIFETIME:1h}
+    private-key: ${JWT_PRIVATE_KEY}
+    public-key: ${JWT_PUBLIC_KEY}

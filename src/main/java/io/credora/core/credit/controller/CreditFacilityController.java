@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +31,8 @@ public class CreditFacilityController {
 
     private final CreditFacilityService service;
 
+    @PreAuthorize("hasAuthority('SCOPE_credit-facility:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.user(principal, #id))")
     @GetMapping("/users/{id}/credits")
     @Operation(operationId = "listUserCredits", description = "List credit facilities for an existing customer with purchase credit and installment debt totals. Sort fields are id, activatedAt, allocatedAmount, availableAmount, status. Defaults to id asc.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)
@@ -47,6 +50,8 @@ public class CreditFacilityController {
         return PageResponse.from(service.list(id, status, pageable));
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_credit-facility:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.credit(principal, #id))")
     @GetMapping("/credits/{id}")
     @Operation(operationId = "getCreditFacility", description = "Get a facility and its allocated, available and spent credit, principal, repaid amount, outstanding debt and overdue debt.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)

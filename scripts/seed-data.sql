@@ -12,7 +12,8 @@ BEGIN
 END $$;
 
 TRUNCATE TABLE wallet_transactions, payments, purchases, wallets, installments,
-    credit_facilities, credit_applications, merchants, financiers, users RESTART IDENTITY;
+    credit_facilities, credit_applications, merchants, financiers,
+    role_permission, user_role, permission, role, user_credential, users RESTART IDENTITY;
 
 INSERT INTO users (id, first_name, last_name, national_id, username, mobile, email, status, created_at, updated_at)
 SELECT n,
@@ -24,6 +25,42 @@ SELECT n,
        CASE WHEN n IN (6, 48) THEN 'SUSPENDED' ELSE 'ACTIVE' END,
        CURRENT_TIMESTAMP - interval '365 days', CURRENT_TIMESTAMP - interval '1 day'
 FROM generate_series(1, 50) n;
+
+-- Development login for three active accounts and a suspended account for negative tests.
+INSERT INTO user_credential (user_id, password_hash)
+SELECT id,
+       '$2b$12$ow2zB0Cfp0IQ3fK7VirmLu5J6dswHTIRvvknfLUwtPwdIkFn.IOQu' -- credora-demo
+FROM users WHERE id IN (1, 2, 3, 6);
+
+INSERT INTO role (code) VALUES ('CUSTOMER'), ('DIRECTORY'), ('SUPPORT');
+
+INSERT INTO permission (code, audience) VALUES
+    ('user:read', 'credora-core'),
+    ('wallet:read', 'credora-core'),
+    ('wallet-transaction:read', 'credora-core'),
+    ('credit-application:read', 'credora-core'),
+    ('credit-facility:read', 'credora-core'),
+    ('installment:read', 'credora-core'),
+    ('payment:read', 'credora-core'),
+    ('purchase:read', 'credora-core'),
+    ('merchant:read', 'credora-core'),
+    ('financier:read', 'credora-core'),
+    ('customer:inspect', 'credora-core'),
+    ('ai:chat', 'credora-ai'),
+    ('mcp:access', 'credora-mcp');
+
+INSERT INTO role_permission (role_id, permission_id)
+SELECT r.id, p.id FROM role r CROSS JOIN permission p
+WHERE (r.code = 'CUSTOMER' AND p.code IN (
+    'user:read', 'wallet:read', 'wallet-transaction:read', 'credit-application:read',
+    'credit-facility:read', 'installment:read', 'payment:read', 'purchase:read', 'merchant:read'))
+   OR (r.code = 'DIRECTORY' AND p.code IN ('merchant:read', 'financier:read'))
+   OR (r.code = 'SUPPORT' AND p.code IN ('user:read', 'customer:inspect'));
+
+INSERT INTO user_role (user_id, role_id)
+SELECT u.id, r.id FROM users u CROSS JOIN role r
+WHERE (r.code = 'CUSTOMER' AND u.id <> 2)
+   OR (r.code = 'DIRECTORY' AND u.id IN (2, 3));
 
 INSERT INTO financiers (id, name, code, status) VALUES
     (1, 'Silver Elm Finance', 'SEF', 'ACTIVE'),

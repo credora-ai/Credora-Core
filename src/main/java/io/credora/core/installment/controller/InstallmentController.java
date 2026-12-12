@@ -17,6 +17,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,6 +32,8 @@ public class InstallmentController {
 
     private final InstallmentService service;
 
+    @PreAuthorize("hasAuthority('SCOPE_installment:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.credit(principal, #id))")
     @GetMapping("/credits/{id}/installments")
     @Operation(operationId = "listCreditInstallments", description = "List a facility’s installment schedule and each installment’s remaining amount and live overdue flag. Sort fields are installmentNumber, dueDate, amount, paidAmount, status, id. Defaults to installmentNumber asc.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)
@@ -48,6 +51,8 @@ public class InstallmentController {
         return PageResponse.from(service.schedule(id, status, pageable));
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_installment:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.user(principal, #id))")
     @GetMapping("/users/{id}/installments/overdue")
     @Operation(operationId = "listOverdueInstallments", description = "List installments with a positive balance and due dates before today in UTC. Sort fields are dueDate, amount, paidAmount, status, id. Defaults to dueDate asc.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)
@@ -65,6 +70,8 @@ public class InstallmentController {
         return PageResponse.from(service.overdue(id, status, pageable));
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_installment:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.user(principal, #id))")
     @GetMapping("/users/{id}/installments/next")
     @Operation(operationId = "getNextInstallment", description = "Get the earliest installment with a positive remaining amount due today or later in UTC. A tie is resolved by installment ID.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)

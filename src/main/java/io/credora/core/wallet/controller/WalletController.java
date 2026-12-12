@@ -18,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -32,6 +33,8 @@ public class WalletController {
 
     private final WalletService service;
 
+    @PreAuthorize("hasAuthority('SCOPE_wallet:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.user(principal, #id))")
     @GetMapping("/users/{id}/wallet")
     @Operation(operationId = "getUserWallet", description = "Get the cash wallet balance for a customer.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)
@@ -45,6 +48,8 @@ public class WalletController {
         return service.get(id);
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_wallet-transaction:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.user(principal, #id))")
     @GetMapping("/users/{id}/wallet/transactions")
     @Operation(operationId = "listWalletTransactions", description = "List all wallet activity by default, including failed and pending transactions. Sort fields are createdAt, amount, type, status, id. Defaults to createdAt desc.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)

@@ -5,3 +5,8 @@ spring:
     password: ${DB_PASSWORD:postgres}
 server:
   address: ${SERVER_ADDRESS:127.0.0.1}
+
+credora:
+  jwt:
+    private-key: ${JWT_PRIVATE_KEY:file:${user.home}/.config/credora/private.pem}
+    public-key: ${JWT_PUBLIC_KEY:file:${user.home}/.config/credora/public.pem}

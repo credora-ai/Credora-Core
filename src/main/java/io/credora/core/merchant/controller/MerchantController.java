@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,6 +30,7 @@ public class MerchantController {
 
     private final MerchantService service;
 
+    @PreAuthorize("hasAuthority('SCOPE_merchant:read')")
     @GetMapping("/merchants")
     @Operation(operationId = "searchMerchants", description = "Search merchants by literal name substring, exact category or status. Text matching is case-insensitive. Sort fields are id, name, category, status, code. Defaults to id asc.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)
@@ -43,6 +45,7 @@ public class MerchantController {
         return PageResponse.from(service.search(criteria, pageable));
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_merchant:read')")
     @GetMapping("/merchants/{id}")
     @Operation(operationId = "getMerchant", description = "Get a merchant’s name, category, address and contract status.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)

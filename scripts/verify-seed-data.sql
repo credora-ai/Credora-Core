@@ -8,6 +8,7 @@ DECLARE
     actual bigint;
 BEGIN
     FOR target IN SELECT * FROM (VALUES
+        ('role', 3), ('permission', 13), ('user_role', 51), ('role_permission', 13), ('user_credential', 4),
         ('users', 50), ('financiers', 5), ('credit_applications', 100),
         ('credit_facilities', 60), ('installments', 500), ('wallets', 50),
         ('wallet_transactions', 300), ('payments', 250), ('merchants', 20), ('purchases', 200)

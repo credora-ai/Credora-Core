@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,6 +30,7 @@ public class UserController {
 
     private final UserService service;
 
+    @PreAuthorize("hasAuthority('SCOPE_user:read') and hasAuthority('SCOPE_customer:inspect')")
     @GetMapping("/users")
     @Operation(operationId = "searchUsers", description = "Find a customer by exact, case-sensitive identifiers. Supply at least one. All supplied identifiers must match the same customer. Sort fields are id, username. Defaults to id asc.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)
@@ -43,6 +45,8 @@ public class UserController {
         return PageResponse.from(service.search(criteria, pageable));
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_user:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.user(principal, #id))")
     @GetMapping("/users/{id}")
     @Operation(operationId = "getUser", description = "Get a customer by Credora user ID.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)

@@ -17,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ProblemDetail;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,6 +32,8 @@ public class PaymentController {
 
     private final PaymentService service;
 
+    @PreAuthorize("hasAuthority('SCOPE_payment:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.payment(principal, #id))")
     @GetMapping("/payments/{id}")
     @Operation(operationId = "getPayment", description = "Get a payment attempt with its status, method and recorded failure reason.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)
@@ -44,6 +47,8 @@ public class PaymentController {
         return service.get(id);
     }
 
+    @PreAuthorize("hasAuthority('SCOPE_payment:read') and "
+            + "(hasAuthority('SCOPE_customer:inspect') or @ownership.user(principal, #id))")
     @GetMapping("/users/{id}/payments")
     @Operation(operationId = "listUserPayments", description = "List installment payment attempts associated with an existing customer. Sort fields are createdAt, paidAt, amount, status, method, id. Defaults to createdAt desc.")
     @ApiResponse(responseCode = "200", description = "Successful lookup", useReturnTypeSchema = true)

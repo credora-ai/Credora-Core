@@ -8,3 +8,9 @@ databaseChangeLog:
   - include:
       file: changes/003-wallet-payments-and-purchases.sql
       relativeToChangelogFile: true
+  - include:
+      file: changes/004-auth.sql
+      relativeToChangelogFile: true
+  - include:
+      file: changes/005-rbac.sql
+      relativeToChangelogFile: true
