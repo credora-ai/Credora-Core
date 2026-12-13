@@ -10,3 +10,8 @@ credora:
   jwt:
     private-key: ${JWT_PRIVATE_KEY:file:${user.home}/.config/credora/private.pem}
     public-key: ${JWT_PUBLIC_KEY:file:${user.home}/.config/credora/public.pem}
+
+
+logging:
+  level:
+    org.springframework.security: TRACE
