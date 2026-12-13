@@ -36,9 +36,12 @@ public class LoginRepository implements UserDetailsService {
                 SELECT DISTINCT p.code FROM user_role ur
                 JOIN role_permission rp ON rp.role_id = ur.role_id
                 JOIN permission p ON p.id = rp.permission_id
-                WHERE ur.user_id = ? AND p.audience = ?
+                WHERE ur.user_id = ? -- AND p.audience = ?
                 ORDER BY p.code
-                """).param(account.id()).param(JwtProperties.CORE_AUDIENCE).query(String.class).list();
+                """)
+                .param(account.id())
+                // .param(JwtProperties.CORE_AUDIENCE)
+                .query(String.class).list();
         return new LoginUser(account, roles, permissions);
     }
 
